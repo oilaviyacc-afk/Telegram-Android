@@ -28,9 +28,12 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug
 
+      - name: Find generated APK files
+        run: find . -name "*.apk" -print
+
       - name: Upload debug APK artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: telegram-debug-apk
-          path: TMessagesProj/build/outputs/apk/**/*.apk
+          path: "**/*.apk"
