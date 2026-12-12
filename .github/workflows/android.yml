@@ -1,9 +1,12 @@
-name: Build Telegram Android Debug APK
+name: Build Heavy Telegram APK & Release
 
 on:
   push:
     branches: [ "master", "main" ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -25,15 +28,18 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build debug APK
+      - name: Build all debug APKs (heavy full build)
         run: ./gradlew assembleDebug
 
-      - name: Find generated APK files
-        run: find . -name "*.apk" -print
+      - name: List generated APK files and sizes
+        run: find . -type f -name "*.apk" -exec ls -lh {} +
 
-      - name: Upload debug APK artifact
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Publish ONLY APK files to GitHub Releases
+        if: success()
+        uses: softprops/action-gh-release@v2
         with:
-          name: telegram-debug-apk
-          path: "**/*.apk"
+          tag_name: apk-build-${{ github.run_number }}
+          name: Telegram Heavy APK Build #${{ github.run_number }}
+          files: "**/*.apk"
+          draft: false
+          prerelease: false
