@@ -1,8 +1,8 @@
-name: Build Debug APK
+name: Build Telegram Android Debug APK
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "main" ]
   workflow_dispatch:
 
 jobs:
@@ -10,18 +10,25 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
           cache: gradle
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-      - name: Assemble debug APK
+
+      - name: Build debug APK
         run: ./gradlew assembleDebug
-      - name: Upload debug APK
+
+      - name: Upload debug APK artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
